@@ -1,8 +1,8 @@
 Optimization #0: Batch operations:
 Instead of creating a copy of the neural network for each member of the population, it's more efficient to simply use batch matrix multiplication/batch convolution. This allows us to use GPUs instead of CPU clusters.
 
-Optimization #1: Storing noise tensors instead of perturbed model parameters:
-I.e. for a linear function, (m+e,x) = (m,x)+(e,x), so we can calculate the perturbed output from the noise tensor and the mean weight tensor. The extra operations are relatively inexpensive, since addition is cheap and (m,x) is not a batch operation. The primary benefit is that it allows a 50% memory saving when sampling positive/negative noise pairs. In fact, since the batch dimension is halved, there is a speedup over using the (m+e,x) method. The secondary benefit is that it allows the following two optimizations.
+Optimization #1: Storing noise tensors instead of perturbed weights:
+For a linear function, (m+e,x) = (m,x)+(e,x), so we can calculate the perturbed output from the noise tensor and the mean weight tensor. The extra operations are relatively inexpensive, since addition is cheap and (m,x) is not a batch operation. The primary benefit is that it allows a 50% memory saving when sampling positive/negative noise pairs. In fact, since the batch dimension is halved, there is a speedup over using perturbed weights. The secondary benefit is that it allows the following two optimizations.
 
 Optimization #2: Overlapping noise tensors between layers:
 Any scheme that reuses noise values will introduce some sort of correlation between samples or in the sample direction.
