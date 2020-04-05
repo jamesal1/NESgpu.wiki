@@ -7,7 +7,8 @@ Optimization #1: Storing noise tensors instead of perturbed weights:
 For a linear function, (m+e,x) = (m,x)+(e,x), so we can calculate the perturbed output from the noise tensor and the mean weight tensor. The extra operations are relatively inexpensive, since addition is cheap and (m,x) is not a batch operation. The primary benefit is that it allows a 50% memory saving when sampling positive/negative noise pairs. In fact, since the batch dimension is halved, there is a speedup over using perturbed weights. The secondary benefit is that it allows the following two optimizations.
 
 Optimization #2: Reusing noise:
-Any scheme that reuses noise values will introduce some sort of correlation between samples or in the sample direction.
+Any scheme that reuses noise values will introduce some sort of correlation between samples or in the sample direction, increasing the variance of the update direction.
+
 My proposed strategy is to use torch.as_strided() so that each batch is offset by 1 index. In other words, layer 1 uses element i for batch i, layer 2 uses element i+1 for batch i, and so on. The distribution for each noise vector will be unchanged, and the correlation shouldn't lead to any practical ill-effects. The benefit is that the memory cost is reduced from O(population size * layer size) to O(population size + layer size).
 
 Optimization #3: Boolean noise tensors (not implemented):
