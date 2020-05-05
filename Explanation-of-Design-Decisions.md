@@ -1,7 +1,5 @@
-NES benefits from a large batch size, but naive implementations require large amounts of memory. Therefore any strategy that reduces memory without crippling computational efficiency is valuable.
-
 ## Optimization #0: Batch operations
-Instead of creating a copy of the neural network for each member of the population, it's more efficient to simply use batch matrix multiplication/batch convolution. This allows us to use GPUs instead of CPU clusters. The savings are obviously hardware-dependent.
+Instead of creating a copy of the neural network for each member of the population, it's more efficient to simply use batch matrix multiplication/batch convolution. This allows us to use GPUs instead of CPU clusters. The improvements are obviously hardware-dependent.
 
 ## Optimization #1: Storing noise tensors instead of perturbed weights
 For a linear function, (m+e,x) = (m,x)+(e,x), so we can calculate the perturbed output from the noise tensor and the mean weight tensor. The extra operations are relatively inexpensive, since addition is cheap and (m,x) is not a batch operation. The direct benefit is that it allows a 50% memory saving when doing antithetic sampling. In fact, since the batch dimension is halved, there is a speedup over using perturbed weights. The indirect benefit is that it allows the following optimization.
